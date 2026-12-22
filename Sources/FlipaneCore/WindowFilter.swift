@@ -55,8 +55,10 @@ public enum WindowFilter {
     /// dialogs on the normal window layer. A window that has a close button but keeps it hidden
     /// is an invisible stand-in some apps (Razer Synapse) leave open, not something you'd switch to;
     /// callers must not report fullscreen windows this way, since those hide their buttons too.
-    public static func isSwitchable(subrole: String, hasCloseButton: Bool, hidesCloseButton: Bool = false) -> Bool {
-        if hidesCloseButton { return false }
+    /// Windows hosting iOS content (Mac Catalyst, iPad apps) are exempt: Infuse hides its buttons
+    /// while a video plays.
+    public static func isSwitchable(subrole: String, hasCloseButton: Bool, hidesCloseButton: Bool = false, hostsIOSContent: Bool = false) -> Bool {
+        if hidesCloseButton && !hostsIOSContent { return false }
         return switch subrole {
         case "AXStandardWindow": true
         case "AXDialog": hasCloseButton

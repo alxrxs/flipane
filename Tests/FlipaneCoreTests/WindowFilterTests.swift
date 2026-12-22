@@ -67,6 +67,12 @@ import Testing
         #expect(!WindowFilter.isSwitchable(subrole: "AXDialog", hasCloseButton: true, hidesCloseButton: true))
     }
 
+    @Test func iOSContentCountsEvenWithItsCloseButtonHidden() {
+        // Infuse hides its window buttons while a video plays.
+        #expect(WindowFilter.isSwitchable(subrole: "AXStandardWindow", hasCloseButton: true, hidesCloseButton: true, hostsIOSContent: true))
+        #expect(!WindowFilter.isSwitchable(subrole: "AXFloatingWindow", hasCloseButton: true, hidesCloseButton: true, hostsIOSContent: true))
+    }
+
     @Test func otherSubrolesNeverCount() {
         #expect(!WindowFilter.isSwitchable(subrole: "AXFloatingWindow", hasCloseButton: true))
         #expect(!WindowFilter.isSwitchable(subrole: "AXSystemDialog", hasCloseButton: true))

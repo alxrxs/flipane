@@ -67,7 +67,7 @@ enum WindowList {
             guard let element = pidWindows[record.id],
                   onscreen.contains(record.id) || !isMinimized(element),
                   let subrole = string(element, kAXSubroleAttribute),
-                  WindowFilter.isSwitchable(subrole: subrole, hasCloseButton: closeButton(of: element) != nil, hidesCloseButton: hidesCloseButton(element))
+                  WindowFilter.isSwitchable(subrole: subrole, hasCloseButton: closeButton(of: element) != nil, hidesCloseButton: hidesCloseButton(element), hostsIOSContent: hostsIOSContent(element))
             else { continue }
 
             let appName = app.localizedName ?? ""
@@ -199,6 +199,11 @@ enum WindowList {
            (fullScreen as? Bool) == true { return false }
         guard let children = array(element, kAXChildrenAttribute) else { return false }
         return !children.contains { CFEqual($0, button) }
+    }
+
+    /// Mac Catalyst and iPad apps wrap their window's content in this group.
+    private static func hostsIOSContent(_ element: AXUIElement) -> Bool {
+        (array(element, kAXChildrenAttribute) ?? []).contains { string($0, kAXSubroleAttribute) == "iOSContentGroup" }
     }
 
     private static func isMinimized(_ element: AXUIElement) -> Bool {
